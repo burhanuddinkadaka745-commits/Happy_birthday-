@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="A beautiful, interactive birthday celebration page for NAFISA with balloons, fireworks, confetti, and festive animations!"/>
+<title>Happy Birthday NAFISA! 🎂</title>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" as="style"/>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --pink: #ff4d8d;
+    --yellow: #ffd93d;
+    --cyan: #00e5ff;
+    --purple: #b44fff;
+    --green: #00e676;
+    --orange: #ff6d00;
+    --bg: #0a0015;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Accessibility: Reduced Motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    body { cursor: auto; }
+    #cursor { display: none; }
+  }
+
+  /* ── Custom cursor ── */
+  #cursor {
+    position: fixed;
+    width: 24px; height: 24px;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 20px;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s;
+    will-change: transform;
+  }
+
+  /* ── Stars background ── */
+  #stars {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    contain: layout style paint;
+  }
+  .star {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d) infinite alternate;
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+  @keyframes twinkle {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* ── Fireworks canvas ── */
+  #fireworks-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── Main container ── */
+  .scene {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 80px;
+    contain: layout style;
+  }
+
+  /* ── Balloons ── */
+  .balloons-row {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .balloon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: floatBalloon var(--dur) ease-in-out infinite alternate;
+    animation-delay: var(--delay);
+    cursor: pointer;
+    transition: filter 0.2s;
+    will-change: transform;
+  }
+  .balloon-body {
+    width: 54px; height: 66px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: var(--col);
+    box-shadow: inset -8px -10px 0 rgba(0,0,0,0.15), 0 0 20px var(--col);
+    position: relative;
+  }
+  .balloon-body::after {
+    content: '';
+    position: absolute;
+    bottom: -6px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 8px solid var(--col);
+  }
+  .balloon-string {
+    width: 1px; height: 60px;
+    background: rgba(255,255,255,0.4);
+    margin-top: 2px;
+  }
+  @keyframes floatBalloon {
+    from { transform: translateY(0px) rotate(-3deg); }
+    to   { transform: translateY(-18px) rotate(3deg); }
+  }
+
+  /* ── Title ── */
+  .title-wrap {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .title-line1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 8vw, 5rem);
+    background: linear-gradient(90deg, var(--pink), var(--yellow), var(--cyan), var(--purple), var(--green));
+    background-size: 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradShift 3s linear infinite, popIn 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+    letter-spacing: 2px;
+    text-shadow: none;
+    filter: drop-shadow(0 0 24px rgba(255,100,200,0.5));
+  }
+  .title-line2 {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(3rem, 12vw, 8rem);
+    color: var(--yellow);
+    text-shadow: 0 0 40px var(--yellow), 0 4px 0 rgba(0,0,0,0.4);
+    animation: popIn 0.9s 0.2s cubic-bezier(0.34,1.56,0.64,1) both, wobble 2s 1.5s ease-in-out infinite;
+    letter-spacing: 6px;
+  }
+  @keyframes gradShift {
+    0%   { background-position: 0% }
+    100% { background-position: 300% }
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.4) rotate(-10deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes wobble {
+    0%,100% { transform: rotate(-1deg) scale(1); }
+    50%      { transform: rotate(1deg) scale(1.02); }
+  }
+
+  /* ── Cake ── */
+  .cake-section {
+    margin: 30px 0;
+    animation: popIn 1s 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .cake-wrap {
+    position: relative;
+    display: inline-block;
+  }
+  .cake-emoji {
+    font-size: clamp(5rem, 18vw, 11rem);
+    display: block;
+    animation: cakeBounce 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(255,150,50,0.7));
+    will-change: transform;
+  }
+  @keyframes cakeBounce {
+    0%,100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-12px) scale(1.05); }
+  }
+  .candle-glow {
+    position: absolute;
+    top: -10px; left: 50%;
+    transform: translateX(-50%);
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,220,50,0.6) 0%, transparent 70%);
+    animation: glowPulse 0.6s ease-in-out infinite alternate;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+  @keyframes glowPulse {
+    from { opacity: 0.5; transform: translateX(-50%) scale(0.9); }
+    to   { opacity: 1;   transform: translateX(-50%) scale(1.2); }
+  }
+
+  /* ── Message card ── */
+  .card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(16px);
+    border-radius: 28px;
+    padding: 36px 40px;
+    max-width: 600px;
+    width: 100%;
+    margin: 10px 0 30px;
+    animation: slideUp 0.8s 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+    box-shadow: 0 0 60px rgba(180,79,255,0.15), 0 20px 60px rgba(0,0,0,0.4);
+    transition: box-shadow 0.3s ease, transform 0.15s ease;
+    will-change: transform;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(60px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .msg-line {
+    font-size: clamp(0.95rem, 3vw, 1.2rem);
+    color: white;
+    margin-bottom: 14px;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeInLine 0.5s forwards;
+  }
+  .msg-line:nth-child(1) { animation-delay: 1.2s; }
+  .msg-line:nth-child(2) { animation-delay: 1.6s; }
+  .msg-line:nth-child(3) { animation-delay: 2.0s; }
+  .msg-line:nth-child(4) { animation-delay: 2.4s; }
+  .msg-line:nth-child(5) { animation-delay: 2.8s; }
+  .msg-line:nth-child(6) { animation-delay: 3.2s; }
+  @keyframes fadeInLine {
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .highlight { color: var(--yellow); font-weight: 900; }
+  .highlight2 { color: var(--cyan); font-weight: 700; }
+  .highlight3 { color: var(--pink); font-weight: 700; }
+
+  /* ── Bottom emoji strip ── */
+  .emoji-strip {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 2.2rem;
+    animation: slideUp 0.8s 3.5s both;
+  }
+  .emoji-strip span {
+    display: inline-block;
+    animation: spinPop var(--d2) ease-in-out infinite alternate;
+    animation-delay: var(--del2);
+    cursor: default;
+    transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    will-change: transform;
+  }
+  .emoji-strip span:hover {
+    transform: scale(1.5) rotate(0deg) !important;
+    animation: none !important;
+  }
+  @keyframes spinPop {
+    from { transform: scale(0.85) rotate(-8deg); }
+    to   { transform: scale(1.15) rotate(8deg); }
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 40px;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1rem, 4vw, 1.6rem);
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 2px;
+    animation: slideUp 0.6s 4s both;
+  }
+
+  /* ── Cursor trail sparkle ── */
+  .cursor-spark {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: sparkFade 0.6s ease-out forwards;
+  }
+  @keyframes sparkFade {
+    0%   { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(0); }
+  }
+
+  /* ── Click ripple ── */
+  .ripple {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9997;
+    transform: translate(-50%,-50%) scale(0);
+    animation: rippleOut 0.6s ease-out forwards;
+  }
+  @keyframes rippleOut {
+    0%   { transform: translate(-50%,-50%) scale(0); opacity: 0.7; }
+    100% { transform: translate(-50%,-50%) scale(4); opacity: 0; }
+  }
+
+  /* ── Scroll-reveal ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── Balloon hover pop ── */
+  .balloon:hover .balloon-body {
+    animation: balloonWiggle 0.4s ease-in-out;
+  }
+  @keyframes balloonWiggle {
+    0%,100% { transform: scale(1) rotate(0deg); }
+    25%      { transform: scale(1.12) rotate(-6deg); }
+    75%      { transform: scale(1.08) rotate(5deg); }
+  }
+  .balloon.popped { animation: none !important; opacity: 0; transition: opacity 0.3s; }
+
+  /* ── Confetti ── */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 14px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    z-index: 3;
+    pointer-events: none;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── Mobile Optimization ── */
+  @media (max-width: 480px) {
+    .cake-emoji {
+      font-size: clamp(3rem, 16vw, 6rem);
+    }
+    .card {
+      padding: 24px 20px;
+      margin: 5px 0 20px;
+    }
+    .msg-line {
+      font-size: clamp(0.85rem, 2.5vw, 1rem);
+      margin-bottom: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor">🎂</div>
+<div id="stars"></div>
+<canvas id="fireworks-canvas"></canvas>
+
+<div class="scene">
+
+  <!-- Balloons -->
+  <div class="balloons-row" role="region" aria-label="Interactive balloons. Click or press Enter to pop them">
+    <div class="balloon" style="--col:#ff4d8d;--dur:2.1s;--delay:0s" tabindex="0" role="button" aria-label="Pop pink balloon">
+      <div class="balloon-body"></div><div class="balloon-string"></div>
+    </div>
+    <div class="balloon" style="--col:#ffd93d;--dur:2.4s;--delay:0.2s" tabindex="0" role="button" aria-label="Pop yellow balloon">
+      <div class="balloon-body"></div><div class="balloon-string"></div>
+    </div>
+    <div class="balloon" style="--col:#00e5ff;--dur:2s;--delay:0.4s" tabindex="0" role="button" aria-label="Pop cyan balloon">
+      <div class="balloon-body"></div><div class="balloon-string"></div>
+    </div>
+    <div class="balloon" style="--col:#b44fff;--dur:2.6s;--delay:0.1s" tabindex="0" role="button" aria-label="Pop purple balloon">
+      <div class="balloon-body"></div><div class="balloon-string"></div>
+    </div>
+    <div class="balloon" style="--col:#00e676;--dur:2.2s;--delay:0.3s" tabindex="0" role="button" aria-label="Pop green balloon">
+      <div class="balloon-body"></div><div class="balloon-string"></div>
+    </div>
+    <div class="balloon" style="--col:#ff6d00;--dur:1.9s;--delay:0.5s" tabindex="0" role="button" aria-label="Pop orange balloon">
+      <div class="balloon-body"></div><div class="balloon-string"></div>
+    </div>
+    <div class="balloon" style="--col:#ff4d8d;--dur:2.3s;--delay:0.15s" tabindex="0" role="button" aria-label="Pop pink balloon">
+      <div class="balloon-body"></div><div class="balloon-string"></div>
+    </div>
+  </div>
+
+  <!-- Title -->
+  <div class="title-wrap reveal" data-parallax="0.03">
+    <div class="title-line1">✨ HAPPY BIRTHDAY ✨</div>
+    <div class="title-line2">NAFISA!</div>
+  </div>
+
+  <!-- Cake -->
+  <div class="cake-section reveal" data-parallax="0.05">
+    <div class="cake-wrap">
+      <div class="candle-glow"></div>
+      <span class="cake-emoji" role="img" aria-label="Birthday cake with candles">🎂</span>
+    </div>
+  </div>
+
+  <!-- Message Card -->
+  <div class="card reveal">
+    <p class="msg-line">🙋 Hey <span class="highlight">NAFISA!</span> Another lap around the sun — congrats on surviving another year! 🌍</p>
+    <p class="msg-line">😂 You're not getting older... you're just getting <span class="highlight2">more experienced at existing.</span> Big brain move honestly.</p>
+    <p class="msg-line">🎓 Scientists confirm: people with <span class="highlight">MORE birthdays</span> live LONGER. So you're basically <span class="highlight3">immortal</span> at this point. 🧛‍♀️ No cap!</p>
+    <p class="msg-line">📶 May your WiFi always be <span class="highlight">strong</span>, your coffee forever <span class="highlight2">hot ☕</span>, and your enemies' phones stuck at 1% battery for eternity!</p>
+    <p class="msg-line">🚀 Wishing you a birthday so <span class="highlight">LEGENDARY</span> that people write songs about it... badly... in karaoke bars... at 2AM. 🎤</p>
+    <p class="msg-line" style="font-size:1.3em; text-align:center;">🎉 <span class="highlight">HAVE THE BEST DAY EVER, NAFISA!</span> 🎉</p>
+  </div>
+
+  <!-- Emoji strip -->
+  <div class="emoji-strip" role="region" aria-label="Animated celebration emojis">
+    <span style="--d2:1.8s;--del2:0s" role="img" aria-label="Balloon">🎈</span>
+    <span style="--d2:2.1s;--del2:0.1s" role="img" aria-label="Gift">🎁</span>
+    <span style="--d2:1.6s;--del2:0.2s" role="img" aria-label="Confetti">🎊</span>
+    <span style="--d2:2.3s;--del2:0.3s" role="img" aria-label="Party face">🥳</span>
+    <span style="--d2:1.9s;--del2:0.4s" role="img" aria-label="Cake slice">🍰</span>
+    <span style="--d2:2s;--del2:0.1s" role="img" aria-label="Music notes">🎶</span>
+    <span style="--d2:1.7s;--del2:0.2s" role="img" aria-label="Fireworks">🎆</span>
+    <span style="--d2:2.2s;--del2:0s" role="img" aria-label="Fireworks">🎇</span>
+    <span style="--d2:1.8s;--del2:0.3s" role="img" aria-label="Pinata">🪅</span>
+    <span style="--d2:2s;--del2:0.5s" role="img" aria-label="Champagne">🥂</span>
+  </div>
+
+  <div class="footer">🎂 NAFISA'S BIRTHDAY BASH — OFFICIALLY STARTED 🎂</div>
+</div>
+
+<script>
+// ── Configuration (Magic numbers extracted) ──
+const CONFIG = {
+  CURSOR_SMOOTHING: 0.18,
+  SPARK_THROTTLE: 40,
+  SPARK_LIFESPAN: 700,
+  CONFETTI_SPAWN_INITIAL_COUNT: 80,
+  CONFETTI_SPAWN_INITIAL_DELAY: 40,
+  CONFETTI_INTERVAL: 350,
+  CONFETTI_MAX_ACTIVE: 200,
+  CONFETTI_LIFESPAN: 6000,
+  FIREWORK_INTERVAL: 700,
+  FIREWORK_INITIAL_BURST: 3,
+  BALLOON_CONFETTI_COUNT: 12,
+  PARALLAX_STAR_DRIFT: 8,
+  PARALLAX_CARDS_SCALE: 100,
+  SCROLL_REVEAL_THRESHOLD: 0.15
+};
+
+// ── Safe execution wrapper ──
+function safeExecute(fn, label = 'Operation') {
+  try {
+    fn();
+  } catch (e) {
+    console.error(`${label} failed:`, e);
+  }
+}
+
+// ── Smooth cursor ──
+safeExecute(() => {
+  const cursorEl = document.getElementById('cursor');
+  if (!cursorEl) return;
+  
+  let mx = window.innerWidth/2, my = window.innerHeight/2;
+  let cx = mx, cy = my;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  
+  (function animateCursor() {
+    cx += (mx - cx) * CONFIG.CURSOR_SMOOTHING;
+    cy += (my - cy) * CONFIG.CURSOR_SMOOTHING;
+    cursorEl.style.left = cx + 'px';
+    cursorEl.style.top  = cy + 'px';
+    requestAnimationFrame(animateCursor);
+  })();
+}, 'Cursor animation');
+
+// ── Cursor sparkle trail ──
+safeExecute(() => {
+  const sparkColors = ['#ff4d8d','#ffd93d','#00e5ff','#b44fff','#00e676','#ff6d00'];
+  let lastSparkTime = 0;
+  let activeSparkles = 0;
+  
+  document.addEventListener('mousemove', e => {
+    const now = Date.now();
+    if (now - lastSparkTime < CONFIG.SPARK_THROTTLE) return;
+    lastSparkTime = now;
+    
+    const s = document.createElement('div');
+    s.className = 'cursor-spark';
+    const size = 5 + Math.random() * 7;
+    s.style.cssText = `
+      left:${e.clientX}px; top:${e.clientY}px;
+      width:${size}px; height:${size}px;
+      background:${sparkColors[Math.floor(Math.random()*sparkColors.length)]};
+      animation-duration:${0.4+Math.random()*0.3}s;
+    `;
+    document.body.appendChild(s);
+    activeSparkles++;
+    setTimeout(() => {
+      s.remove();
+      activeSparkles--;
+    }, CONFIG.SPARK_LIFESPAN);
+  });
+}, 'Cursor sparkle trail');
+
+// ── Click ripple ──
+safeExecute(() => {
+  const sparkColors = ['#ff4d8d','#ffd93d','#00e5ff','#b44fff','#00e676','#ff6d00'];
+  document.addEventListener('click', e => {
+    const r = document.createElement('div');
+    r.className = 'ripple';
+    const col = sparkColors[Math.floor(Math.random()*sparkColors.length)];
+    r.style.cssText = `
+      left:${e.clientX}px; top:${e.clientY}px;
+      width:60px; height:60px;
+      border: 2px solid ${col};
+    `;
+    document.body.appendChild(r);
+    setTimeout(() => r.remove(), CONFIG.SPARK_LIFESPAN);
+  });
+}, 'Click ripple effect');
+
+// ── Mouse parallax on title & cake ──
+safeExecute(() => {
+  let lastParallaxTime = 0;
+  document.addEventListener('mousemove', e => {
+    const now = Date.now();
+    if (now - lastParallaxTime < 16) return; // ~60fps throttle
+    lastParallaxTime = now;
+    
+    const nx = (e.clientX / window.innerWidth  - 0.5);
+    const ny = (e.clientY / window.innerHeight - 0.5);
+    document.querySelectorAll('[data-parallax]').forEach(el => {
+      const f = parseFloat(el.dataset.parallax);
+      el.style.transform = `translate(${nx * f * CONFIG.PARALLAX_CARDS_SCALE}px, ${ny * f * CONFIG.PARALLAX_CARDS_SCALE}px)`;
+    });
+    // Stars subtle drift
+    document.getElementById('stars').style.transform =
+      `translate(${nx * CONFIG.PARALLAX_STAR_DRIFT}px, ${ny * CONFIG.PARALLAX_STAR_DRIFT}px)`;
+  });
+}, 'Parallax effect');
+
+// ── Balloon pop on click + keyboard ──
+safeExecute(() => {
+  const balloons = document.querySelectorAll('.balloon');
+  
+  function popBalloon(b) {
+    const rect = b.getBoundingClientRect();
+    const bx = rect.left + rect.width/2;
+    const by = rect.top  + rect.height/2;
+    for (let i = 0; i < CONFIG.BALLOON_CONFETTI_COUNT; i++) spawnConfettiAt(bx, by);
+    b.classList.add('popped');
+    setTimeout(() => b.remove(), 300);
+  }
+  
+  balloons.forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      popBalloon(b);
+    });
+    
+    // Keyboard accessibility
+    b.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        popBalloon(b);
+      }
+    });
+  });
+}, 'Balloon pop interaction');
+
+// ── Card 3D tilt on hover ──
+safeExecute(() => {
+  const card = document.querySelector('.card');
+  if (!card) return;
+  
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width  - 0.5;
+    const py = (e.clientY - r.top)  / r.height - 0.5;
+    card.style.transform = `perspective(800px) rotateY(${px*6}deg) rotateX(${-py*6}deg) scale(1.01)`;
+    card.style.boxShadow = `${-px*20}px ${-py*20}px 60px rgba(180,79,255,0.25), 0 20px 60px rgba(0,0,0,0.4)`;
+  });
+  
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.boxShadow = '';
+  });
+}, 'Card tilt effect');
+
+// ── Scroll reveal ──
+safeExecute(() => {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('visible');
+        revealObserver.unobserve(en.target);
+      }
+    });
+  }, { threshold: CONFIG.SCROLL_REVEAL_THRESHOLD });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+}, 'Scroll reveal animation');
+
+// ── Stars ──
+safeExecute(() => {
+  const starsEl = document.getElementById('stars');
+  if (!starsEl) return;
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${1+Math.random()*3}s;animation-delay:${Math.random()*3}s`;
+    starsEl.appendChild(s);
+  }
+}, 'Star generation');
+
+// ── Confetti (positioned) ──
+const colors = ['#ff4d8d','#ffd93d','#00e5ff','#b44fff','#00e676','#ff6d00','#fff'];
+let confettiCount = 0;
+
+function spawnConfetti() {
+  if (confettiCount >= CONFIG.CONFETTI_MAX_ACTIVE) return;
+  
+  const p = document.createElement('div');
+  p.className = 'confetti-piece';
+  p.style.cssText = `
+    left:${Math.random()*100}vw;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    width:${6+Math.random()*10}px;
+    height:${8+Math.random()*12}px;
+    animation-duration:${2.5+Math.random()*3}s;
+    animation-delay:${Math.random()*0.5}s;
+    border-radius:${Math.random()>0.5?'50%':'2px'};
+  `;
+  document.body.appendChild(p);
+  confettiCount++;
+  setTimeout(() => {
+    p.remove();
+    confettiCount--;
+  }, CONFIG.CONFETTI_LIFESPAN);
+}
+
+function spawnConfettiAt(x, y) {
+  if (confettiCount >= CONFIG.CONFETTI_MAX_ACTIVE) return;
+  
+  const p = document.createElement('div');
+  p.className = 'confetti-piece';
+  const angle = Math.random() * 360;
+  const dist  = 30 + Math.random() * 60;
+  p.style.cssText = `
+    left:${x}px; top:${y}px;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    width:${6+Math.random()*8}px;
+    height:${6+Math.random()*8}px;
+    animation-duration:${1+Math.random()*1.5}s;
+    border-radius:${Math.random()>0.5?'50%':'2px'};
+    transform: translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px);
+  `;
+  document.body.appendChild(p);
+  confettiCount++;
+  setTimeout(() => {
+    p.remove();
+    confettiCount--;
+  }, 3000);
+}
+
+safeExecute(() => {
+  for(let i=0; i<CONFIG.CONFETTI_SPAWN_INITIAL_COUNT; i++) {
+    setTimeout(spawnConfetti, i * CONFIG.CONFETTI_SPAWN_INITIAL_DELAY);
+  }
+  setInterval(spawnConfetti, CONFIG.CONFETTI_INTERVAL);
+}, 'Initial confetti spawn');
+
+// ── Fireworks ──
+safeExecute(() => {
+  const canvas = document.getElementById('fireworks-canvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  window.addEventListener('resize', () => {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+
+  class Particle {
+    constructor(x, y, color) {
+      this.x = x; this.y = y;
+      this.color = color;
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1 + Math.random() * 5;
+      this.vx = Math.cos(angle) * speed;
+      this.vy = Math.sin(angle) * speed;
+      this.alpha = 1;
+      this.radius = 2 + Math.random() * 2;
+      this.decay = 0.012 + Math.random() * 0.01;
+      this.gravity = 0.06;
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      this.vy += this.gravity; this.vx *= 0.98;
+      this.alpha -= this.decay;
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, this.alpha);
+      ctx.fillStyle = this.color;
+      ctx.shadowBlur = 8; ctx.shadowColor = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  const fwColors = ['#ff4d8d','#ffd93d','#00e5ff','#b44fff','#00e676','#ff6d00','#ffffff','#ffaacc'];
+  let particles = [];
+  
+  function launchFirework(x, y) {
+    x = x ?? canvas.width  * (0.15 + Math.random() * 0.7);
+    y = y ?? canvas.height * (0.1  + Math.random() * 0.45);
+    const col = fwColors[Math.floor(Math.random() * fwColors.length)];
+    const count = 60 + Math.floor(Math.random() * 40);
+    for (let i = 0; i < count; i++) particles.push(new Particle(x, y, col));
+  }
+  
+  function animateFW() {
+    ctx.fillStyle = 'rgba(10,0,21,0.18)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.alpha > 0);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animateFW);
+  }
+  
+  animateFW();
+  setInterval(launchFirework, CONFIG.FIREWORK_INTERVAL);
+  
+  // Initial firework burst
+  for (let i = 0; i < CONFIG.FIREWORK_INITIAL_BURST; i++) {
+    launchFirework();
+  }
+
+  // Click also launches firework at cursor
+  document.addEventListener('click', e => {
+    const col = fwColors[Math.floor(Math.random() * fwColors.length)];
+    for (let i = 0; i < 80; i++) particles.push(new Particle(e.clientX, e.clientY, col));
+  });
+}, 'Fireworks animation');
+</script>
+</body>
+</html>
